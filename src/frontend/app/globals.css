@@ -1,0 +1,110 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    /* Tema Comgás base (light) */
+    --color-bg: 255 255 255;
+    /* branco puro */
+    --color-surface: 255 255 255;
+    /* white */
+    --color-text: 17 24 39;
+    /* slate-900 */
+    --color-muted: 71 85 105;
+    /* slate-600 */
+
+    /* Brand Comgás */
+    --brand-primary: 0 124 186;
+    /* azul comgás #007CBA */
+    --brand-secondary: 1 197 95;
+    /* verde #01C55F */
+    --brand-accent: 255 206 0;
+    /* amarelo opcional */
+
+    /* Surfaces */
+    --surface-1: 255 255 255;
+    /* branco */
+    --surface-2: 248 250 252;
+    /* slate-50 bem claro */
+}
+
+:root[data-theme='dark'] {
+    --color-bg: 36 37 43;
+    /* ~ #24252b */
+    --color-surface: 52 53 65;
+    /* #343541 */
+    --color-text: 226 232 240;
+    /* slate-200 */
+    --color-muted: 148 163 184;
+    /* slate-400 */
+
+    --surface-1: 36 37 43;
+    --surface-2: 52 53 65;
+}
+
+body {
+    color: rgb(var(--color-text));
+    background-color: rgb(var(--color-bg));
+}
+
+/* Scrollbar escura/clara seguindo tema */
+.scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+    background: rgb(var(--surface-1));
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, .6);
+    border-radius: 3px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, .8);
+}
+
+/* Utilitárias de surface/brand */
+.surface {
+    background-color: rgb(var(--surface-1));
+}
+
+.surface-2 {
+    background-color: rgb(var(--surface-2));
+}
+
+.text-muted {
+    color: rgb(var(--color-muted));
+}
+
+.brand-btn {
+    background-color: rgb(var(--brand-primary));
+    color: white;
+}
+
+.brand-btn:hover {
+    background-color: rgb(var(--brand-primary) / 0.9);
+}
+
+/* Layer para Aurora ocupar o fundo do app shell */
+.app-bg {
+    position: relative;
+    background: none;
+    /* sem gradiente no tema claro */
+}
+
+:root[data-theme='dark'] .app-bg {
+    background: radial-gradient(1200px 600px at 50% -10%, rgba(0, 124, 186, 0.08), transparent 60%),
+        radial-gradient(800px 400px at 80% 10%, rgba(1, 197, 95, 0.04), transparent 55%);
+}
+
+/* Utility: safe area for sticky footers on mobile */
+.safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Prevent iOS/macOS rubber-banding and contain scroll within chat */
+.overscroll-contain {
+    overscroll-behavior: contain;
+}

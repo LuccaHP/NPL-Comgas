@@ -1,0 +1,19 @@
+/* Container ocupa o espaço do pai e permite o canvas de fundo */
+.aurora-container {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    /* não intercepta cliques */
+    opacity: 0.6;
+    /* mais visível em dark */
+    mix-blend-mode: screen;
+    /* ressalta sobre fundo escuro */
+}
+
+:root[data-theme='light'] .aurora-container {
+    /* Aurora leve e luminosa no tema claro */
+    opacity: 0.25;
+    mix-blend-mode: screen;
+    /* clareia no branco sem escurecer */
+    filter: saturate(1.1) brightness(1.12);
+}

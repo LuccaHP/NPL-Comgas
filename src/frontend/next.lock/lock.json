@@ -1,0 +1,5 @@
+{
+  "https://esm.sh/ogl": { "integrity": "sha512-0o7Mhpqux+7rY0erZrBrlnXjAncMkJxxjhD0SEI3+mBiQRLM6T/jTzkKZXgGzqmoXnqhHtOxRqL1kOjxDEWDUA==", "contentType": "application/javascript; charset=utf-8" },
+  "https://esm.sh/ogl@1.0.11/es2022/ogl.mjs": { "integrity": "sha512-F1aMHrPKvw5WQ7rdPStm3FGbYlDsU/dDQSQnCjhmWtDzpPNOgQL+8uIVjyol7c4p7nzu3xkf6XW09Q+gK2qKdw==", "contentType": "application/javascript; charset=utf-8" },
+  "version": 1
+}

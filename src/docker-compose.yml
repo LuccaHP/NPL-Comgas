@@ -1,0 +1,227 @@
+services:
+  # RabbitMQ Message Broker
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: rabbitmq_container
+    ports:
+      - "5672:5672"    # AMQP port
+      - "15672:15672"  # Management UI port
+    environment:
+      - RABBITMQ_DEFAULT_USER=admin
+      - RABBITMQ_DEFAULT_PASS=admin123
+      - RABBITMQ_DEFAULT_VHOST=/
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+      - rabbitmq_logs:/var/log/rabbitmq
+    networks:
+      - app_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Backend NLP Service
+  nlp_service:
+    build:
+      context: ./backend/nlp_service
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/nlp_service:/app
+      - nlp_data:/app/data
+    env_file:
+      - ./backend/nlp_service/.env
+    container_name: nlp_service_container
+    environment:
+      - LOG_LEVEL=INFO
+      - QA_MAX_WORKERS=8
+      - PYTHONUNBUFFERED=1
+      # RabbitMQ connection settings
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=admin
+      - RABBITMQ_PASS=admin123
+      - RABBITMQ_VHOST=/
+      # PostgreSQL connection will be read from .env DATABASE_URL
+    networks:
+      - app_network
+    restart: unless-stopped
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0) if urllib.request.urlopen('http://localhost:8000/health').status==200 else sys.exit(1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Backend LLM Service (chat + PDF tools placeholders)
+  llm_service:
+    build:
+      context: ./backend/llm_service
+      dockerfile: Dockerfile
+    ports:
+      - "8100:8100"
+    volumes:
+      - ./backend/llm_service:/app
+    container_name: llm_service_container
+    environment:
+      - OPENAI_MODEL=gpt-4o-mini
+      # RabbitMQ connection settings
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=admin
+      - RABBITMQ_PASS=admin123
+      - RABBITMQ_VHOST=/
+      - NLP_SERVICE_URL=http://nlp_service:8000
+      - PYTHONUNBUFFERED=1
+    networks:
+      - app_network
+    depends_on:
+      nlp_service:
+        condition: service_healthy
+    restart: unless-stopped
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0) if urllib.request.urlopen('http://localhost:8100/health').status==200 else sys.exit(1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Audio Processing Consumer Service
+  audio_consumer:
+    build:
+      context: ./backend/nlp_service
+      dockerfile: Dockerfile
+    volumes:
+      - ./backend/nlp_service:/app
+      - nlp_data:/app/data
+    env_file:
+      - ./backend/nlp_service/.env
+    container_name: audio_consumer_container
+    environment:
+      - LOG_LEVEL=INFO
+      - PYTHONUNBUFFERED=1
+      - SERVICE_TYPE=consumer
+      - CONSUMER_TYPE=audio
+      # RabbitMQ connection settings
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=admin
+      - RABBITMQ_PASS=admin123
+      - RABBITMQ_VHOST=/
+    networks:
+      - app_network
+    restart: unless-stopped
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      nlp_service:
+        condition: service_healthy
+    command: ["python", "-m", "consumers.audio_processing_consumer"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from consumers.audio_processing_consumer import AudioProcessingConsumer; import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Webhook Consumer Service
+  webhook_consumer:
+    build:
+      context: ./backend/nlp_service
+      dockerfile: Dockerfile
+    volumes:
+      - ./backend/nlp_service:/app
+      - nlp_data:/app/data
+    env_file:
+      - ./backend/nlp_service/.env
+    container_name: webhook_consumer_container
+    environment:
+      - LOG_LEVEL=INFO
+      - PYTHONUNBUFFERED=1
+      - SERVICE_TYPE=consumer
+      - CONSUMER_TYPE=webhook
+      # RabbitMQ connection settings
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=admin
+      - RABBITMQ_PASS=admin123
+      - RABBITMQ_VHOST=/
+    networks:
+      - app_network
+    restart: unless-stopped
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    command: ["python", "-m", "consumers.webhook_consumer"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from consumers.webhook_consumer import WebhookConsumer; import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Frontend Next.js Service
+  frontend_service:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: dev
+    ports:
+      - "3000:3000"
+    container_name: frontend_container
+    environment:
+      - NODE_ENV=development
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
+      - NEXT_PUBLIC_API_URL=http://nlp_service:8000
+      - LLM_BASE_URL=http://llm_service:8100
+    networks:
+      - app_network
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      nlp_service:
+        condition: service_healthy
+      llm_service:
+        condition: service_healthy
+    volumes:
+      - ./frontend:/app
+      # Next.js cache directories to speed up rebuilds (bind writable paths)
+      - /app/node_modules
+      - /app/.next
+    command: npm run dev
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/api/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+# Networks
+networks:
+  app_network:
+    driver: bridge
+    name: chatbot_network
+
+# Volumes
+volumes:
+  nlp_data:
+    driver: local
+    name: nlp_service_data
+  rabbitmq_data:
+    driver: local
+    name: rabbitmq_data
+  rabbitmq_logs:
+    driver: local
+    name: rabbitmq_logs

@@ -1,0 +1,30 @@
+Secao,Item,Premissa,Quantidade,Valor_Unitario_BRLR,Total_BRLR
+5.2 Mão de Obra,Product Manager,80 horas,80,150,12000
+5.2 Mão de Obra,Backend Engineer,160 horas,160,140,22400
+5.2 Mão de Obra,Frontend Engineer,120 horas,120,130,15600
+5.2 Mão de Obra,ML/NLP Engineer,140 horas,140,170,23800
+5.2 Mão de Obra,DevOps Engineer,60 horas,60,150,9000
+5.2 Mão de Obra,QA Engineer,80 horas,80,110,8800
+5.2 Mão de Obra,UX/UI Designer,60 horas,60,120,7200
+5.2 Mão de Obra,Data Engineer,40 horas,40,140,5600
+Subtotal,,Mão de Obra,,,,104400
+5.2 Insumos Diretos,STT IBM Watson,Minutos de áudio,10000,0.12,1200
+5.2 Insumos Diretos,LLM/Embeddings,Tokens/uso piloto,1,4000,4000
+5.2 Insumos Diretos,TTS,Uso básico,1,500,500
+5.2 Insumos Diretos,Vetorial/Busca Semântica,Serviço/instância,1,800,800
+5.2 Insumos Diretos,Compute/Cloud,1 mês piloto,1,3000,3000
+5.2 Insumos Diretos,Armazenamento,200 GB/mês,1,300,300
+Subtotal,,Insumos Diretos,,,,9800
+Total Custos Diretos,,,,,114200
+5.3 Opex,Marketing e divulgação,Material/ações iniciais,1,3000,3000
+5.3 Opex,Atendimento e suporte,1º mês piloto,1,2500,2500
+5.3 Opex,Ferramentas administrativas,Gestão/design,1,1200,1200
+5.3 Opex,Domínio e certificados,Registro+SSL,1,200,200
+5.3 Opex,Observabilidade/Logs/APM,Plano básico,1,800,800
+5.3 Opex,Reuniões/locomoção,Workshops e deslocamentos,1,1000,1000
+Total Despesas Operacionais,,,,,8700
+Subtotal antes de impostos,,,,,122900
+Impostos (12% venda),Provisão,12% sobre preço,1,,24600
+Margem (25% aprox.),Provisão,Sobre custos+opex+impostos,1,,37500
+Preco Final Proposto,,,,,185000
+
